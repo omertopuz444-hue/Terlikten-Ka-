@@ -1,1 +1,38 @@
-
+name: APK yap
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Projeyi hazirla
+        run: |
+          npm init -y
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 three@0.128.0
+          mkdir www
+          cp bocek-kacisi.html www/index.html
+          cp node_modules/three/build/three.min.js www/
+          sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#three.min.js#' www/index.html
+          npx cap init "Terlikten Kac" com.omertopuz.terlik --web-dir www
+          npx cap add android
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.VIBRATE"/></manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Simgeyi ekle
+        if: hashFiles('icon.png') != ''
+        run: |
+          res=android/app/src/main/res
+          rm -rf $res/mipmap-anydpi-v26
+          for p in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            for n in ic_launcher ic_launcher_round; do
+              convert icon.png -resize ${p#*:}x${p#*:} $res/mipmap-${p%:*}/$n.png
+            done
+          done
+      - name: APK derle
+        run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terlikten-kac-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
