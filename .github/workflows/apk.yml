@@ -14,7 +14,7 @@ jobs:
           npm init -y
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 three@0.128.0
           mkdir www
-          cp bocek-kacisi.html www/index.html
+          cp *.html www/index.html
           cp node_modules/three/build/three.min.js www/
           sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#three.min.js#' www/index.html
           npx cap init "Terlikten Kac" com.omertopuz.terlik --web-dir www
